@@ -7,21 +7,21 @@ name = "project-name"
 version = "0.1.1" # x-release-please-version
 requires-python = ">=3.14"
 dependencies = [
-    "fastapi>=0.165.0",
-    "uvicorn[standard]>=0.54.0",
-    "httpx>=0.28.1",
+    "fastapi>=0.168.0",
+    "uvicorn[standard]>=0.56.0",
+    "httpx>=0.29.0",
     "python-dotenv>=1.2.4",
     "pydantic>=2.14.4",
-    "pydantic-settings>=2.16.3",
+    "pydantic-settings>=2.16.4",
     "sqlmodel==0.0.50",
-    "cryptography>=50.0.2",
+    "cryptography>=51.0.1",
 ]
 
 [project.optional-dependencies]
 # `pip install -e ".[dev]"` (and the ci-python reusable workflow) install these so
 # linting, typing, tests, coverage, audit, and secret scanning actually run.
 dev = [
-    "ruff>=0.17.6",
+    "ruff>=0.17.7",
     "mypy>=2.4.1",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
