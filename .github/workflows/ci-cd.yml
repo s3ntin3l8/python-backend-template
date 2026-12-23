@@ -37,6 +37,14 @@ jobs:
 
   build-docker:
     needs: [test-python]
+    # Skipped on a release-please pull request, which changes only versions and the
+    # changelog. All four parts matter: a branch name alone must not skip anything.
+    # Don't make this a required check: skipped here, it would never report.
+    if: >-
+      ${{ !(github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login == 'github-actions[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.head_ref, 'release-please--')) }}
     # Required: docker-publish needs write scopes the default read-only token lacks,
     # otherwise the whole run fails at startup with zero jobs.
     permissions:
