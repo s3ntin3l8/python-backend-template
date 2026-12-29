@@ -1,5 +1,9 @@
-from datetime import datetime
+import re
+from datetime import UTC, datetime
 from typing import Any
+
+# A time followed by "Z" or an offset (+02:00, -0500, +02).
+_HAS_ZONE = re.compile(r"T.*(?:Z|[+-]\d{2}(?::?\d{2})?)$")
 
 
 def normalize_iso_date(iso_str: Any) -> Any:
@@ -11,14 +15,16 @@ def normalize_iso_date(iso_str: Any) -> Any:
         return iso_str
 
     # If it's a T-date without offset or Z, append Z
-    if "T" in iso_str and "Z" not in iso_str and "+" not in iso_str:
+    if "T" in iso_str and not _HAS_ZONE.search(iso_str):
         return f"{iso_str}Z"
 
     return iso_str
 
 
 def parse_iso8601_utc(value: str) -> datetime:
-    """Parse an ISO 8601 string into an aware datetime.
+    """Parse an ISO 8601 string into an aware UTC datetime.
+
+    A value without an offset is taken as UTC, any other offset is converted.
 
     Accepts the 'Z' suffix that many provider APIs emit and that
     `datetime.fromisoformat` only learned to parse natively in Python 3.11.
@@ -27,4 +33,7 @@ def parse_iso8601_utc(value: str) -> datetime:
 
     Raises ValueError if the input is not a parseable ISO 8601 string.
     """
-    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        return parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(UTC)

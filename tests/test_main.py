@@ -1,6 +1,11 @@
+import io
+import json
+import logging
+
 import pytest
 from httpx import ASGITransport, AsyncClient
 
+from app.core.logging import JsonFormatter
 from app.main import app
 
 
@@ -18,3 +23,16 @@ async def test_health():
         response = await ac.get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "healthy"}
+
+
+def test_info_logs_of_any_app_module_are_emitted_once(monkeypatch):
+    handlers = [
+        h for h in logging.getLogger("app").handlers if isinstance(h.formatter, JsonFormatter)
+    ]
+    assert len(handlers) == 1
+    stream = io.StringIO()
+    monkeypatch.setattr(handlers[0], "stream", stream)
+    logging.getLogger("app.some.module").info("hello")
+    lines = stream.getvalue().splitlines()
+    assert len(lines) == 1
+    assert json.loads(lines[0])["message"] == "hello"
