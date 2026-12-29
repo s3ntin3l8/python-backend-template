@@ -31,7 +31,7 @@ developer working in a repo created from this template, read this first.
 - `app/main.py` — FastAPI app + routes (`/`, `/health`).
 - `app/core/` — `config.py` (pydantic-settings `settings`), `logging.py` (JSON
   formatter), `encryption.py` (optional Fernet field encryption, keyed by
-  `DB_ENCRYPTION_KEY`), `date_utils.py` (ISO-8601/UTC helpers).
+  `DB_ENCRYPTION_KEY`; an invalid key raises, it never falls back to plaintext), `date_utils.py` (ISO-8601/UTC helpers).
 - `tests/` — pytest (`asyncio_mode=auto`); httpx `ASGITransport` for endpoint tests.
 - `Dockerfile` — slim, non-root `uvicorn` image (built/pushed by CI).
 - `.github/workflows/` — thin callers of the reusable workflows in `s3ntin3l8/.github`.
@@ -40,7 +40,7 @@ developer working in a repo created from this template, read this first.
 
 Workflows here are **callers** of `s3ntin3l8/.github/.github/workflows/*.yml@main`:
 `ci-cd.yml` (ci-python + docker-publish), `codeql.yml`, `dependency-review.yml`,
-`release-please.yml`, `cleanup-ghcr.yml`.
+`release-please.yml`, `ghcr-cleanup.yml`, `actions-cache-prune.yml`.
 
 **The #1 thing to get right:** a caller job that invokes a reusable workflow needing
 write scopes **must declare a `permissions:` block** — the default `GITHUB_TOKEN` is
@@ -60,7 +60,7 @@ read-only and the run otherwise fails at startup with zero jobs. `build-docker` 
 
 ## Conventions
 
-- **Python 3.12+, async-first.** FastAPI + Pydantic v2 + `httpx`.
+- **Python 3.14+, async-first.** FastAPI + Pydantic v2 + `httpx`.
 - **Conventional Commits** — Release Please cuts versions/changelogs from them.
 - **Typing + lint enforced** by ruff and mypy (config in `pyproject.toml`); run
   `make lint` before pushing (the pre-push hook runs the full suite).

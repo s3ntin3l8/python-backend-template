@@ -1,9 +1,14 @@
+import logging
+
 from fastapi import FastAPI
 
 from app.core.logging import setup_logging
 
 app = FastAPI(title="FastAPI Template")
-logger = setup_logging(__name__)
+# The handler sits on the package logger, so the records of every `app.*` module
+# (`logging.getLogger(__name__)`) reach it, not only this one's.
+setup_logging("app")
+logger = logging.getLogger(__name__)
 
 
 @app.get("/")

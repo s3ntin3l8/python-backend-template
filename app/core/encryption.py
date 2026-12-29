@@ -9,6 +9,10 @@ from app.core.config import settings
 logger = logging.getLogger(__name__)
 
 
+class EncryptionError(Exception):
+    """A configured encryption failed; callers must not store the plaintext."""
+
+
 class DecryptionError(Exception):
     """Decryption of a value that looks like Fernet ciphertext failed.
 
@@ -26,7 +30,8 @@ _FERNET_PREFIX = "gAAAAA"
 
 class EncryptionService:
     def __init__(self, key: str | None = None):
-        self._key = key or settings.DB_ENCRYPTION_KEY
+        # None means "use the configured key"; "" means "explicitly disabled".
+        self._key = settings.DB_ENCRYPTION_KEY if key is None else key
         self._fernet: Fernet | None = None
 
         if self._key:
@@ -35,9 +40,12 @@ class EncryptionService:
                 self._fernet = Fernet(self._key.encode())
                 logger.info("Encryption service initialized with provided key.")
             except Exception as e:
-                logger.error(
-                    f"Failed to initialize Fernet encryption: {e}. Check DB_ENCRYPTION_KEY format."
-                )
+                # Never fall back to plaintext: whoever set a key believes the
+                # stored values are encrypted.
+                raise RuntimeError(
+                    "DB_ENCRYPTION_KEY is set but is not a valid Fernet key "
+                    "(32 url-safe base64-encoded bytes)."
+                ) from e
         else:
             logger.warning("No DB_ENCRYPTION_KEY found. Database will store data in PLAINTEXT.")
 
@@ -46,7 +54,11 @@ class EncryptionService:
         return self._fernet is not None
 
     def encrypt_string(self, plaintext: str) -> str:
-        """Encrypt a string and return as string."""
+        """Encrypt a string and return as string.
+
+        Raises EncryptionError if a configured key cannot encrypt it. Returns the
+        value unchanged only when no key is configured.
+        """
         fernet = self._fernet
         if not fernet:
             return plaintext
@@ -54,8 +66,7 @@ class EncryptionService:
         try:
             return fernet.encrypt(plaintext.encode()).decode()
         except Exception as e:
-            logger.error(f"Encryption failed: {e}")
-            return plaintext
+            raise EncryptionError("Encryption failed") from e
 
     def decrypt_string(self, ciphertext: str) -> str:
         """Decrypt a string and return plaintext.
