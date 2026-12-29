@@ -31,7 +31,7 @@ developer working in a repo created from this template, read this first.
 - `app/main.py` — FastAPI app + routes (`/`, `/health`).
 - `app/core/` — `config.py` (pydantic-settings `settings`), `logging.py` (JSON
   formatter), `encryption.py` (optional Fernet field encryption, keyed by
-  `DB_ENCRYPTION_KEY`; an invalid key stops the start, it never falls back to plaintext), `date_utils.py` (ISO-8601/UTC helpers).
+  `DB_ENCRYPTION_KEY`; an invalid key raises, it never falls back to plaintext), `date_utils.py` (ISO-8601/UTC helpers).
 - `tests/` — pytest (`asyncio_mode=auto`); httpx `ASGITransport` for endpoint tests.
 - `Dockerfile` — slim, non-root `uvicorn` image (built/pushed by CI).
 - `.github/workflows/` — thin callers of the reusable workflows in `s3ntin3l8/.github`.
